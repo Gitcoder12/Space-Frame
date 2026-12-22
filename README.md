@@ -44,3 +44,17 @@ This section supplements the maintainer-authored README above. The original text
 ## Repository navigation
 
 [Alphabetical file index](FILE_INDEX.md)
+
+## Engineering magazines & research journals
+
+**Space and engineering magazines**
+- [IEEE Spectrum](https://spectrum.ieee.org/) — aerospace, satellites, robotics and computing.
+- [Aerospace America](https://aerospaceamerica.aiaa.org/) — space missions and aerospace systems.
+- [Popular Mechanics](https://www.popularmechanics.com/) — accessible space and engineering coverage.
+
+**Peer-reviewed research**
+- [Acta Astronautica](https://www.sciencedirect.com/journal/acta-astronautica) — space exploration and mission design.
+- [AIAA Journal](https://arc.aiaa.org/journal/aiaaj) — aerospace engineering.
+- [Journal of Spacecraft and Rockets](https://arc.aiaa.org/journal/jsr) — spacecraft systems.
+
+**Evidence rule:** label historical missions, active missions, proposed concepts and speculative future infrastructure separately. Cite primary mission sources for dates and status.
