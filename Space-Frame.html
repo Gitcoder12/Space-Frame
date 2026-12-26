@@ -12,8 +12,8 @@
 <style>
 :root{
   --bg:#060608;--surface:#0e0e12;--surface2:#16161c;--surface3:#1c1c24;
-  --border:#1e1e28;--border2:#2a2a38;--border3:#383848;
-  --text:#e2e2ee;--text2:#7878a0;--text3:#404058;
+  --border:#1e1e28;--border2:#2a2a38;--border3:#3e3e54;
+  --text:#e2e2ee;--text2:#8f8fb4;--text3:#68688a;
   --accent:#a0a0d0;--white:#ffffff;
   --mono:'Space Mono',monospace;--sans:'Inter',sans-serif;
   --sidebar:320px;--panel:300px;
@@ -22,6 +22,7 @@
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
 
 /* ── LAYOUT ── */
 #app{display:flex;width:100vw;height:100vh;position:relative}
@@ -31,13 +32,14 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
   position:fixed;inset:0;z-index:1000;
   background:#060608;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;
   transition:opacity .6s ease,transform .6s ease;
 }
 #landing.hidden{opacity:0;pointer-events:none;transform:scale(1.02)}
 .landing-mono{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--text3);text-transform:uppercase;margin-bottom:20px}
 .landing-title{font-family:var(--mono);font-size:clamp(32px,6vw,64px);font-weight:700;color:var(--white);letter-spacing:-.03em;margin-bottom:8px}
-.landing-sub{font-size:14px;color:var(--text2);text-align:center;max-width:420px;line-height:1.7;margin-bottom:40px}
-.landing-stats{display:flex;gap:40px;margin-bottom:48px}
+.landing-sub{font-size:14px;color:var(--text2);text-align:center;max-width:440px;line-height:1.7;margin-bottom:40px}
+.landing-stats{display:flex;gap:36px;flex-wrap:wrap;justify-content:center;margin-bottom:48px}
 .ls{text-align:center}
 .ls-val{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--white);display:block}
 .ls-key{font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em}
@@ -48,7 +50,7 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
   transition:opacity .2s;
 }
 .landing-btn:hover{opacity:.85}
-.landing-credit{margin-top:24px;font-family:var(--mono);font-size:9px;color:var(--text3)}
+.landing-credit{margin-top:24px;font-family:var(--mono);font-size:9px;color:var(--text3);text-align:center}
 .landing-credit a{color:var(--text2);text-decoration:none}
 .landing-credit a:hover{color:var(--text)}
 
@@ -56,10 +58,15 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 #sidebar{
   width:var(--sidebar);min-width:var(--sidebar);height:100%;
   background:var(--surface);border-right:1px solid var(--border);
-  display:flex;flex-direction:column;z-index:10;overflow:hidden;
-  transition:transform .3s ease;
+  display:flex;flex-direction:column;z-index:25;overflow:hidden;
+  transition:transform .25s ease;
 }
-#sidebar.collapsed{transform:translateX(-100%);position:absolute}
+#sidebar.collapsed{transform:translateX(-100%);position:absolute;top:0;left:0;bottom:0;pointer-events:none}
+#sidebar-backdrop{
+  display:none;position:fixed;inset:0;z-index:20;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(2px);
+}
+#sidebar-backdrop.visible{display:block}
 
 #sidebar-header{padding:18px 18px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
 .logo{font-family:var(--mono);font-size:9px;letter-spacing:.25em;color:var(--text3);text-transform:uppercase;margin-bottom:4px}
@@ -67,14 +74,25 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 .logo-sub{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.5}
 
 /* ── SEARCH ── */
-#search-wrap{padding:10px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+#search-wrap{position:relative;padding:10px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
 #search{
   width:100%;background:var(--surface2);border:1px solid var(--border2);
   color:var(--text);font-family:var(--mono);font-size:11px;
-  padding:7px 10px;outline:none;transition:border-color .15s;
+  padding:7px 26px 7px 10px;outline:none;transition:border-color .15s;
+  user-select:text;-webkit-user-select:text;
 }
 #search::placeholder{color:var(--text3)}
 #search:focus{border-color:var(--border3)}
+#search-clear{
+  position:absolute;right:24px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--text3);cursor:pointer;
+  font-size:14px;padding:2px 4px;line-height:1;display:none;
+}
+#search-clear:hover{color:var(--text)}
+#search-empty{
+  padding:18px;font-family:var(--mono);font-size:10px;
+  color:var(--text3);text-align:center;display:none;
+}
 
 /* ── ERA TABS ── */
 #era-nav{padding:10px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
@@ -95,10 +113,11 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 .list-section-hdr{font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;padding:10px 18px 5px}
 .body-item{
   display:flex;align-items:center;gap:9px;padding:8px 18px;
-  cursor:pointer;transition:background .12s;border-left:2px solid transparent;
+  cursor:pointer;transition:background .12s,opacity .15s;border-left:2px solid transparent;
 }
 .body-item:hover{background:var(--surface2)}
 .body-item.selected{background:var(--surface2);border-left-color:var(--text)}
+.body-item.era-muted{opacity:.48}
 .body-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .body-info{flex:1;min-width:0}
 .body-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -115,35 +134,47 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 #canvas-wrap{flex:1;position:relative;overflow:hidden}
 #star-canvas,#solar-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 #star-canvas{z-index:0}
-#solar-canvas{z-index:1;cursor:grab}
+#solar-canvas{z-index:1;cursor:grab;touch-action:none}
 #solar-canvas:active{cursor:grabbing}
 
-/* ── HUD ── */
-#hud{position:absolute;top:14px;left:14px;z-index:5;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+/* ── TOP-LEFT HUD & SIDEBAR TOGGLE ── */
+#top-left{
+  position:absolute;top:14px;left:14px;z-index:15;
+  display:flex;align-items:flex-start;gap:8px;pointer-events:none;
+}
+#toggle-sidebar{
+  background:rgba(6,6,8,.88);border:1px solid var(--border2);
+  color:var(--text2);cursor:pointer;font-family:var(--mono);font-size:12px;
+  padding:5px 9px;backdrop-filter:blur(6px);transition:color .12s,border-color .12s;
+  pointer-events:auto;flex-shrink:0;line-height:1.2;
+}
+#toggle-sidebar:hover{color:var(--text);border-color:var(--border3)}
+#hud{display:flex;flex-direction:column;gap:5px;pointer-events:none}
 .hud-pill{
   background:rgba(6,6,8,.88);border:1px solid var(--border2);
   padding:4px 9px;font-family:var(--mono);font-size:9px;color:var(--text2);
   backdrop-filter:blur(6px);pointer-events:auto;white-space:nowrap;
 }
+.hud-pill.hud-note{font-size:8px;color:var(--text3);letter-spacing:.04em}
 
 /* ── DETAIL PANEL ── */
 #detail-panel{
   position:absolute;top:14px;right:14px;width:var(--panel);
   background:var(--surface);border:1px solid var(--border2);
-  z-index:20;display:none;max-height:calc(100vh - 60px);overflow-y:auto;
+  z-index:20;display:none;max-height:calc(100vh - 84px);overflow-y:auto;
 }
 #detail-panel.visible{display:block}
 #detail-panel::-webkit-scrollbar{width:2px}
 #detail-panel::-webkit-scrollbar-thumb{background:var(--border2)}
-.d-header{padding:13px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;position:relative}
+.d-header{padding:13px 38px 13px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;position:relative}
 .d-name{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--white);line-height:1.2}
 .d-badge{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--text2);border:1px solid var(--border2);padding:2px 5px;text-transform:uppercase;white-space:nowrap;flex-shrink:0;margin-top:2px}
-#close-panel{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 5px;transition:color .12s;line-height:1}
-#close-panel:hover{color:var(--text)}
+#close-panel{position:absolute;top:10px;right:8px;z-index:2;background:none;border:none;color:var(--text2);cursor:pointer;font-size:15px;padding:3px 6px;transition:color .12s;line-height:1}
+#close-panel:hover{color:var(--white)}
 .d-section{padding:11px 14px;border-bottom:1px solid var(--border)}
 .d-section:last-child{border-bottom:none}
 .d-section-title{font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;margin-bottom:7px}
-.d-desc{font-size:11px;color:var(--text2);line-height:1.65}
+.d-desc{font-size:11px;color:var(--text2);line-height:1.65;user-select:text;-webkit-user-select:text}
 .d-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .d-kv-key{font-family:var(--mono);font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
 .d-kv-val{font-family:var(--mono);font-size:11px;color:var(--text)}
@@ -154,18 +185,22 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 .mission-name{font-size:11px;font-weight:500;color:var(--text);margin-bottom:2px}
 .mission-agency{font-family:var(--mono);font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
 .mission-desc{font-size:10px;color:var(--text2);margin-top:3px;line-height:1.5}
-.m-status{font-family:var(--mono);font-size:8px;padding:2px 5px;border:1px solid;flex-shrink:0;margin-top:1px}
-.s-past{color:#444;border-color:#2a2a2a}
-.s-active{color:#5b8;border-color:#3a6a4a}
-.s-planned{color:#a85;border-color:#604020}
-.s-future{color:#558;border-color:#334}
-.moon-chip{display:inline-block;font-family:var(--mono);font-size:9px;color:var(--text2);border:1px solid var(--border2);padding:3px 7px;margin:2px 2px 2px 0;cursor:pointer;transition:all .12s}
-.moon-chip:hover{border-color:var(--border3);color:var(--text)}
+.m-status{font-family:var(--mono);font-size:8px;padding:2px 5px;border:1px solid;flex-shrink:0;margin-top:1px;text-transform:uppercase}
+.s-past{color:#8c8ca8;border-color:#3a3a4e}
+.s-active{color:#5ec492;border-color:#3a6a4a}
+.s-planned{color:#d4a55a;border-color:#684a24}
+.s-future{color:#85a0e0;border-color:#384970}
+.moon-chip{
+  display:inline-block;background:transparent;font-family:var(--mono);font-size:9px;
+  color:var(--text2);border:1px solid var(--border2);padding:3px 7px;margin:2px 4px 2px 0;
+  cursor:pointer;transition:all .12s;
+}
+.moon-chip:hover{border-color:var(--border3);color:var(--text);background:var(--surface2)}
 
 /* ── CONTROLS BAR ── */
 #controls{
   position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
-  z-index:5;display:flex;align-items:center;gap:3px;
+  z-index:10;display:flex;align-items:center;gap:3px;
   background:rgba(6,6,8,.9);border:1px solid var(--border2);padding:5px;
   backdrop-filter:blur(6px);
 }
@@ -177,19 +212,22 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 .ctrl-btn:hover{border-color:var(--border2);color:var(--text)}
 .ctrl-btn.on{background:var(--surface2);border-color:var(--border3);color:var(--white)}
 .ctrl-sep{width:1px;background:var(--border);margin:0 1px;align-self:stretch}
-#speed-lbl{font-family:var(--mono);font-size:9px;color:var(--text2);padding:5px 7px;min-width:28px;text-align:center}
+#speed-lbl{font-family:var(--mono);font-size:9px;color:var(--text2);padding:5px 7px;min-width:34px;text-align:center}
 
 /* ── TIME SCRUBBER ── */
 #time-scrubber{
-  position:absolute;bottom:60px;left:50%;transform:translateX(-50%);
-  z-index:5;background:rgba(6,6,8,.88);border:1px solid var(--border2);
+  position:absolute;bottom:62px;left:50%;transform:translateX(-50%);
+  z-index:10;background:rgba(6,6,8,.92);border:1px solid var(--border2);
   padding:10px 14px;backdrop-filter:blur(6px);display:none;min-width:360px;
 }
 #time-scrubber.visible{display:block}
 .scrub-label{font-family:var(--mono);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px;display:flex;justify-content:space-between}
 #year-slider{width:100%;accent-color:var(--text)}
-.scrub-era-marks{display:flex;justify-content:space-between;margin-top:4px}
-.scrub-mark{font-family:var(--mono);font-size:8px;color:var(--text3);cursor:pointer;transition:color .12s}
+.scrub-era-marks{display:flex;justify-content:space-between;margin-top:4px;gap:4px}
+.scrub-mark{
+  background:none;border:none;font-family:var(--mono);font-size:8px;
+  color:var(--text3);cursor:pointer;transition:color .12s;padding:2px 0;
+}
 .scrub-mark:hover{color:var(--text)}
 
 /* ── TOOLTIP ── */
@@ -199,21 +237,12 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
   pointer-events:none;z-index:100;display:none;white-space:nowrap;
 }
 
-/* ── SIDEBAR TOGGLE ── */
-#toggle-sidebar{
-  position:absolute;top:14px;z-index:15;
-  background:rgba(6,6,8,.88);border:1px solid var(--border2);
-  color:var(--text2);cursor:pointer;font-family:var(--mono);font-size:10px;
-  padding:6px 10px;backdrop-filter:blur(4px);transition:color .12s;
-}
-#toggle-sidebar:hover{color:var(--text)}
-
 /* ── FLY-TO ANIMATION MESSAGE ── */
 #flyto-toast{
-  position:absolute;top:50px;left:50%;transform:translateX(-50%);
+  position:absolute;top:52px;left:50%;transform:translateX(-50%);
   z-index:30;background:rgba(6,6,8,.9);border:1px solid var(--border2);
   font-family:var(--mono);font-size:10px;color:var(--text2);
-  padding:6px 14px;display:none;backdrop-filter:blur(4px);
+  padding:6px 14px;display:none;backdrop-filter:blur(4px);pointer-events:none;
 }
 
 /* ── SCROLLBARS ── */
@@ -224,11 +253,11 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 /* ── MOBILE ── */
 @media(max-width:700px){
   :root{--sidebar:280px}
-  #sidebar{position:absolute;z-index:100;transform:translateX(-100%)}
-  #sidebar.open{transform:translateX(0)}
-  #detail-panel{width:calc(100vw - 28px);right:14px}
-  #controls{flex-wrap:wrap;max-width:calc(100vw - 28px)}
-  #time-scrubber{min-width:calc(100vw - 28px)}
+  #sidebar{position:absolute;top:0;left:0;bottom:0;z-index:100;transform:translateX(-100%);pointer-events:none}
+  #sidebar.open{transform:translateX(0);pointer-events:auto;box-shadow:8px 0 32px rgba(0,0,0,.7)}
+  #detail-panel{width:calc(100vw - 28px);right:14px;max-height:calc(100vh - 130px)}
+  #controls{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 28px)}
+  #time-scrubber{min-width:calc(100vw - 28px);bottom:104px}
 }
 </style>
 </head>
@@ -236,45 +265,50 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
 <div id="app">
 
 <!-- ══ LANDING ══ -->
-<div id="landing">
+<div id="landing" role="dialog" aria-label="Space-Frame welcome screen">
   <div class="landing-mono">D. Satvik · Gitcoder12</div>
   <div class="landing-title">SPACE·FRAME</div>
   <div class="landing-sub">An illustrative Solar System explorer with display-scaled orbital paths, curated mission history, and humanity's journey from Sputnik to the Moon.</div>
   <div class="landing-stats">
-    <div class="ls"><span class="ls-val">9</span><span class="ls-key">Bodies</span></div>
-    <div class="ls"><span class="ls-val">50+</span><span class="ls-key">Missions</span></div>
-    <div class="ls"><span class="ls-val">27</span><span class="ls-key">Moons</span></div>
-    <div class="ls"><span class="ls-val">2150</span><span class="ls-key">Year Range</span></div>
+    <div class="ls"><span class="ls-val" id="ls-bodies">11</span><span class="ls-key">Bodies</span></div>
+    <div class="ls"><span class="ls-val" id="ls-missions">48</span><span class="ls-key">Missions</span></div>
+    <div class="ls"><span class="ls-val" id="ls-moons">16</span><span class="ls-key">Moons</span></div>
+    <div class="ls"><span class="ls-val" id="ls-years">1930–2150</span><span class="ls-key">Year Range</span></div>
   </div>
-  <button class="landing-btn" onclick="launchApp()">Launch Explorer</button>
-  <div class="landing-credit">Built with vanilla JS + Canvas · <a href="https://github.com/Gitcoder12/Space-Frame" target="_blank">github.com/Gitcoder12/Space-Frame</a></div>
+  <button type="button" class="landing-btn" onclick="launchApp()">Launch Explorer</button>
+  <div class="landing-credit">Built with vanilla JS + Canvas · <a href="https://github.com/Gitcoder12/Space-Frame" target="_blank" rel="noopener noreferrer">github.com/Gitcoder12/Space-Frame</a></div>
 </div>
 
+<!-- ══ MOBILE BACKDROP ══ -->
+<div id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
 <!-- ══ SIDEBAR ══ -->
-<aside id="sidebar">
+<aside id="sidebar" aria-label="Solar System catalog">
   <div id="sidebar-header">
     <div class="logo">Space-Frame v2 · Gitcoder12</div>
     <div class="logo-title">SPACE·FRAME</div>
     <div class="logo-sub">Solar system explorer · past, present &amp; future</div>
   </div>
   <div id="search-wrap">
-    <input id="search" type="text" placeholder="Search bodies, missions..." autocomplete="off" oninput="filterList(this.value)">
+    <input id="search" type="text" placeholder="Search bodies, missions, moons..." aria-label="Search bodies, missions, and moons" autocomplete="off" oninput="filterList(this.value)">
+    <button type="button" id="search-clear" aria-label="Clear search" title="Clear search" onclick="clearSearch()">×</button>
   </div>
   <div id="era-nav">
     <div class="era-label">Era Filter</div>
-    <div class="era-tabs">
-      <button class="era-tab active" onclick="setEra('all',this)">All</button>
-      <button class="era-tab" onclick="setEra('past',this)">Past</button>
-      <button class="era-tab" onclick="setEra('present',this)">Active</button>
-      <button class="era-tab" onclick="setEra('future',this)">Future</button>
+    <div class="era-tabs" role="tablist" aria-label="Mission era filter">
+      <button type="button" class="era-tab active" data-era="all" aria-pressed="true" onclick="setEra('all',this)">All</button>
+      <button type="button" class="era-tab" data-era="past" aria-pressed="false" onclick="setEra('past',this)">Past</button>
+      <button type="button" class="era-tab" data-era="present" aria-pressed="false" onclick="setEra('present',this)">Active</button>
+      <button type="button" class="era-tab" data-era="future" aria-pressed="false" onclick="setEra('future',this)">Future</button>
     </div>
   </div>
   <div id="body-list"></div>
+  <div id="search-empty">No matching bodies, moons, or missions.</div>
   <div id="stats-bar">
     <div class="stat"><span class="stat-val" id="s-missions">0</span><span class="stat-key">Missions</span></div>
     <div class="stat"><span class="stat-val" id="s-active">0</span><span class="stat-key">Active</span></div>
     <div class="stat"><span class="stat-val" id="s-planned">0</span><span class="stat-key">Planned</span></div>
-    <div class="stat"><span class="stat-val" id="s-bodies">9</span><span class="stat-key">Bodies</span></div>
+    <div class="stat"><span class="stat-val" id="s-bodies">11</span><span class="stat-key">Bodies</span></div>
   </div>
 </aside>
 
@@ -283,65 +317,66 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-fam
   <canvas id="star-canvas"></canvas>
   <canvas id="solar-canvas"></canvas>
 
-  <!-- HUD -->
-  <div id="hud">
-    <div class="hud-pill" id="hud-date">AD 2025</div>
-    <div class="hud-pill" id="hud-zoom">ZOOM ×1.00</div>
-    <div class="hud-pill" id="hud-body" style="display:none"></div>
+  <!-- TOP-LEFT: SIDEBAR TOGGLE + HUD -->
+  <div id="top-left">
+    <button type="button" id="toggle-sidebar" onclick="toggleSidebar()" aria-label="Toggle catalog sidebar" aria-expanded="true" title="Toggle sidebar">☰</button>
+    <div id="hud">
+      <div class="hud-pill" id="hud-date">AD 2025.0</div>
+      <div class="hud-pill" id="hud-zoom">ZOOM ×1.00</div>
+      <div class="hud-pill" id="hud-body" style="display:none"></div>
+      <div class="hud-pill hud-note" id="hud-scale" title="Orbital distances and radii are adjusted for interactive display and are not authoritative ephemeris data.">ILLUSTRATIVE SCALE · NOT EPHEMERIS</div>
+    </div>
   </div>
 
   <!-- DETAIL PANEL -->
-  <div id="detail-panel">
-    <button id="close-panel" onclick="closePanel()">✕</button>
+  <div id="detail-panel" role="region" aria-label="Selected body details">
+    <button type="button" id="close-panel" aria-label="Close detail panel" title="Close (Esc)" onclick="closePanel()">✕</button>
     <div id="detail-content"></div>
   </div>
 
   <!-- FLYTO TOAST -->
-  <div id="flyto-toast"></div>
+  <div id="flyto-toast" role="status" aria-live="polite"></div>
 
   <!-- TIME SCRUBBER -->
-  <div id="time-scrubber">
+  <div id="time-scrubber" aria-label="Timeline navigator">
     <div class="scrub-label">
       <span>Timeline Navigator</span>
       <span id="scrub-year-lbl">2025</span>
     </div>
-    <input type="range" id="year-slider" min="-70" max="125" value="25" step="1" oninput="onScrub(this.value)">
+    <input type="range" id="year-slider" min="-70" max="150" value="25" step="1" aria-label="Simulation year" oninput="onScrub(this.value)">
     <div class="scrub-era-marks">
-      <span class="scrub-mark" onclick="jumpToYear(1957)" title="Sputnik">1957</span>
-      <span class="scrub-mark" onclick="jumpToYear(1969)" title="Apollo">1969</span>
-      <span class="scrub-mark" onclick="jumpToYear(2000)" title="ISS">2000</span>
-      <span class="scrub-mark" onclick="jumpToYear(2025)" title="Now">NOW</span>
-      <span class="scrub-mark" onclick="jumpToYear(2035)" title="Mars">Mars</span>
-      <span class="scrub-mark" onclick="jumpToYear(2069)" title="Apollo +100">2069</span>
-      <span class="scrub-mark" onclick="jumpToYear(2125)" title="Far Future">2125</span>
+      <button type="button" class="scrub-mark" onclick="jumpToYear(1957)" title="Sputnik 1 (1957)">1957</button>
+      <button type="button" class="scrub-mark" onclick="jumpToYear(1969)" title="Apollo 11 (1969)">1969</button>
+      <button type="button" class="scrub-mark" onclick="jumpToYear(2000)" title="ISS Era (2000)">2000</button>
+      <button type="button" class="scrub-mark" onclick="jumpToYear(2025)" title="2025 Epoch">2025</button>
+      <button type="button" class="scrub-mark" onclick="jumpToYear(2035)" title="Mars Window (2035)">Mars</button>
+      <button type="button" class="scrub-mark" onclick="jumpToYear(2069)" title="Apollo +100 (2069)">2069</button>
+      <button type="button" class="scrub-mark" onclick="jumpToYear(2150)" title="Far Future (2150)">2150</button>
     </div>
   </div>
 
   <!-- CONTROLS -->
-  <div id="controls">
-    <button class="ctrl-btn" onclick="zoom(1.2)" title="Zoom in">+</button>
-    <button class="ctrl-btn" onclick="zoom(0.83)" title="Zoom out">−</button>
+  <div id="controls" role="toolbar" aria-label="Simulation controls">
+    <button type="button" class="ctrl-btn" onclick="zoom(1.2)" aria-label="Zoom in" title="Zoom in (+)">+</button>
+    <button type="button" class="ctrl-btn" onclick="zoom(0.83)" aria-label="Zoom out" title="Zoom out (-)">−</button>
     <div class="ctrl-sep"></div>
-    <button class="ctrl-btn" onclick="resetView()" title="Reset">⊙</button>
+    <button type="button" class="ctrl-btn" onclick="resetView()" aria-label="Reset view" title="Reset view (R)">⊙</button>
     <div class="ctrl-sep"></div>
-    <button class="ctrl-btn on" id="btn-orbits" onclick="toggle('showOrbits','btn-orbits')">Orbits</button>
-    <button class="ctrl-btn on" id="btn-labels" onclick="toggle('showLabels','btn-labels')">Labels</button>
-    <button class="ctrl-btn" id="btn-trails" onclick="toggle('showTrails','btn-trails')">Trails</button>
-    <button class="ctrl-btn" id="btn-moons" onclick="toggle('showMoons','btn-moons')">Moons</button>
-    <button class="ctrl-btn" id="btn-belt" onclick="toggle('showBelt','btn-belt')">Belt</button>
-    <button class="ctrl-btn" id="btn-scrub" onclick="toggleScrubber()">Timeline</button>
+    <button type="button" class="ctrl-btn on" id="btn-orbits" aria-pressed="true" title="Toggle orbits (O)" onclick="toggle('showOrbits','btn-orbits')">Orbits</button>
+    <button type="button" class="ctrl-btn on" id="btn-labels" aria-pressed="true" title="Toggle labels (L)" onclick="toggle('showLabels','btn-labels')">Labels</button>
+    <button type="button" class="ctrl-btn" id="btn-trails" aria-pressed="false" title="Toggle trails (T)" onclick="toggle('showTrails','btn-trails')">Trails</button>
+    <button type="button" class="ctrl-btn" id="btn-moons" aria-pressed="false" title="Toggle moons (M)" onclick="toggle('showMoons','btn-moons')">Moons</button>
+    <button type="button" class="ctrl-btn" id="btn-belt" aria-pressed="false" title="Toggle asteroid belt (B)" onclick="toggle('showBelt','btn-belt')">Belt</button>
+    <button type="button" class="ctrl-btn" id="btn-scrub" aria-pressed="false" title="Toggle timeline scrubber" onclick="toggleScrubber()">Timeline</button>
     <div class="ctrl-sep"></div>
-    <button class="ctrl-btn" id="btn-pause" onclick="togglePause()">⏸</button>
-    <button class="ctrl-btn" onclick="changeSpeed(-1)">◀</button>
-    <span id="speed-lbl">1×</span>
-    <button class="ctrl-btn" onclick="changeSpeed(1)">▶</button>
+    <button type="button" class="ctrl-btn" id="btn-pause" aria-label="Pause or play simulation" title="Pause / Play (Space or P)" onclick="togglePause()">⏸</button>
+    <button type="button" class="ctrl-btn" aria-label="Decrease simulation speed" title="Slower ([ or ,)" onclick="changeSpeed(-1)">◀</button>
+    <span id="speed-lbl" aria-label="Simulation speed">1×</span>
+    <button type="button" class="ctrl-btn" aria-label="Increase simulation speed" title="Faster (] or .)" onclick="changeSpeed(1)">▶</button>
   </div>
-
-  <!-- SIDEBAR TOGGLE -->
-  <button id="toggle-sidebar" onclick="toggleSidebar()" style="left:14px;display:none">☰</button>
 </div>
 
-<div id="tooltip"></div>
+<div id="tooltip" role="tooltip"></div>
 </div>
 
 <script>
@@ -500,7 +535,7 @@ const PLANETS = {
     description:'The windiest planet — supersonic winds reaching 2,100 km/h. Great Dark Spot (a massive storm) appears and disappears over decades. Triton orbits retrograde, almost certainly a captured Kuiper Belt Object like Pluto.',
     facts:{diameter:'49,244 km',orbit:'164.8 yr',temp:'−218°C avg',moons:'16 known',mass:'17.1 M⊕',gravity:'11.2 m/s²'},
     moons:[
-      {name:'Triton',a:38,period:0.0165,radius:2.0,color:'#a0b8b0',desc:'Retrograde orbit — doomed, will be torn apart in ~3.6 billion years. Geysers of liquid nitrogen. Likely captured KBO.'},
+      {name:'Triton',a:38,period:0.0165,radius:2.0,color:'#a0b8b0',retrograde:true,desc:'Retrograde orbit — doomed, will be torn apart in ~3.6 billion years. Geysers of liquid nitrogen. Likely captured KBO.'},
       {name:'Proteus',a:28,period:0.00481,radius:0.8,color:'#787878',desc:'Dark, non-spherical inner moon; discovered by Voyager 2.'},
     ],
     missions:[
@@ -510,17 +545,90 @@ const PLANETS = {
   },
 };
 
+const SUN = {
+  id:'sun',name:'The Sun',type:'Star',subtitle:'G2V Main Sequence Star',
+  distAU:0,color:'#ffffff',
+  description:'The Sun contains 99.86% of all solar system mass. A G-type main-sequence star, 4.6 billion years old with ~5 billion years remaining. Every 11 years its magnetic poles flip, driving cycles of solar activity.',
+  facts:{
+    Mass:'1.989×10³⁰ kg',
+    Diameter:'1,392,000 km',
+    'Surface Temp':'5,778 K',
+    'Core Temp':'15.7 million K',
+    Age:'4.6 Gyr',
+    Rotation:'25–35 days',
+  },
+  missions:[
+    {year:1990,name:'Ulysses',agency:'ESA/NASA',status:'past',desc:'First polar orbit of the Sun'},
+    {year:1995,name:'SOHO',agency:'ESA/NASA',status:'active',desc:'L1 solar observer; 30 years of continuous data'},
+    {year:2018,name:'Parker Solar Probe',agency:'NASA',status:'active',desc:'Record: 6.9 million km from Sun; 690,000 km/h — fastest object ever built'},
+    {year:2020,name:'Solar Orbiter',agency:'ESA',status:'active',desc:'First images of Sun\'s poles; discovered "campfires"'},
+  ]
+};
+
 const PLANET_ORDER = ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
 
 // Asteroid belt — rendered as procedural dots
 const BELT_INNER = 1.9*AU;
 const BELT_OUTER = 3.2*AU;
 
-// Notable dwarf planets / distant objects
+// Notable dwarf planets / distant objects (physical data: NASA JPL / IAU)
 const DWARFS = [
-  {id:'ceres',name:'Ceres',type:'Dwarf Planet',sma:2.77*AU,period:4.61,ecc:0.0758,incl:10.6,radius:2.0,color:'#888'},
-  {id:'pluto',name:'Pluto',type:'Dwarf Planet',sma:39.48*AU,period:247.9,ecc:0.2488,incl:17.1,radius:1.8,color:'#a89880'},
+  {
+    id:'ceres',name:'Ceres',type:'Dwarf Planet',
+    sma:2.77*AU,period:4.61,ecc:0.0758,incl:10.6,
+    radius:2.0,color:'#9898a0',
+    distAU:2.77,diamKm:939,
+    description:'The largest object in the main asteroid belt and the only dwarf planet in the inner solar system. Bright salt deposits in Occator Crater point to recent subsurface brine activity.',
+    facts:{diameter:'939 km',orbit:'4.61 yr',temp:'−105°C avg',moons:'0',mass:'0.00016 M⊕',gravity:'0.28 m/s²'},
+    missions:[
+      {year:2015,name:'Dawn',agency:'NASA',status:'past',desc:'First spacecraft to orbit a dwarf planet (2015–2018); mapped Occator Crater brine deposits'},
+    ]
+  },
+  {
+    id:'pluto',name:'Pluto',type:'Dwarf Planet',
+    sma:39.48*AU,period:247.9,ecc:0.2488,incl:17.1,
+    radius:1.8,color:'#a89880',
+    distAU:39.48,diamKm:2377,
+    description:'A complex Kuiper Belt world with nitrogen-ice glaciers in Sputnik Planitia, water-ice mountains, and a thin hazy atmosphere. Forms a binary system with its largest moon, Charon.',
+    facts:{diameter:'2,377 km',orbit:'247.9 yr',temp:'−229°C avg',moons:'5 known',mass:'0.0022 M⊕',gravity:'0.62 m/s²'},
+    missions:[
+      {year:2015,name:'New Horizons',agency:'NASA',status:'past',desc:'First Pluto flyby; revealed nitrogen glaciers, cryovolcanic terrain, and Charon\'s geology'},
+    ]
+  },
 ];
+
+const DWARF_MAP = Object.fromEntries(DWARFS.map(d=>[d.id,d]));
+const MIN_OFFSET = -70;  // 1930
+const MAX_OFFSET = 150;  // 2150
+const MIN_YEAR = 2000 + MIN_OFFSET;
+const MAX_YEAR = 2000 + MAX_OFFSET;
+const MOBILE_BP = 700;
+
+function getBodyById(id){
+  if(id==='sun') return SUN;
+  if(PLANETS[id]) return PLANETS[id];
+  if(DWARF_MAP[id]) return DWARF_MAP[id];
+  return null;
+}
+
+function escapeHtml(val){
+  return String(val==null?'':val)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+function filterMissionsByEra(missions,era){
+  const filters={
+    all:()=>true,
+    past:m=>m.status==='past',
+    present:m=>m.status==='active',
+    future:m=>m.status==='planned'||m.status==='future',
+  };
+  return (missions||[]).filter(filters[era]||filters.all);
+}
 
 // ════════════════════════════════════════════
 // RENDERER STATE
@@ -534,10 +642,9 @@ const starCtx = starCv.getContext('2d');
 // Seeded RNG for consistent asteroid belt and star field
 function mulberry32(seed){let s=seed;return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-const rng = mulberry32(0xDEADBEEF);
-
 const S = {
   cx:0,cy:0,scale:1,minScale:0.08,maxScale:8,
+  viewW:0,viewH:0,dpr:1,
   // time: offset from year 2000 in years
   timeOffset:25, // start at 2025
   speedIdx:2,speeds:[0.1,0.25,1,2,5,20,100],speedLabels:['⅒×','¼×','1×','2×','5×','20×','100×'],
@@ -545,16 +652,17 @@ const S = {
   showOrbits:true,showLabels:true,showTrails:false,showMoons:false,showBelt:false,
   era:'all',
   selectedId:null,hoveredId:null,
-  isPanning:false,panStart:{x:0,y:0},
+  isPanning:false,panMoved:false,panStart:{x:0,y:0},panOrigin:{x:0,y:0},
   lastTs:null,raf:null,
   // trail buffers: id -> array of {x,y} world coords
   trails:{},trailLen:120,
   // asteroid belt cache
   beltParticles:null,
   // fly-to
-  flyTarget:null,flyProgress:0,flyCx:0,flyCy:0,flyScale:1,
+  flyTarget:null,flyProgress:0,flyCx:0,flyCy:0,flyScale:1,flyToastTimer:null,
   scrubberOpen:false,
   sidebarOpen:true,
+  wasMobile:false,
 };
 
 // ════════════════════════════════════════════
@@ -563,11 +671,18 @@ const S = {
 
 let stars=[];
 function buildStars(){
-  starCv.width=window.innerWidth;starCv.height=window.innerHeight;
+  const wrap=document.getElementById('canvas-wrap');
+  const W=wrap.clientWidth||window.innerWidth;
+  const H=wrap.clientHeight||window.innerHeight;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  starCv.width=Math.round(W*dpr);
+  starCv.height=Math.round(H*dpr);
+  starCtx.setTransform(dpr,0,0,dpr,0,0);
+  const rngS=mulberry32(0xDEADBEEF);
   stars=[];
-  const n=Math.floor(starCv.width*starCv.height/1600);
-  for(let i=0;i<n;i++) stars.push({x:rng()*starCv.width,y:rng()*starCv.height,r:rng()*0.9+0.1,a:rng()*0.5+0.08});
-  starCtx.clearRect(0,0,starCv.width,starCv.height);
+  const n=Math.floor((W*H)/1600);
+  for(let i=0;i<n;i++) stars.push({x:rngS()*W,y:rngS()*H,r:rngS()*0.9+0.15,a:rngS()*0.5+0.08});
+  starCtx.clearRect(0,0,W,H);
   for(const s of stars){
     starCtx.beginPath();
     starCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
@@ -598,17 +713,32 @@ function buildBelt(){
 // ════════════════════════════════════════════
 
 function orbitalPos(sma,period,ecc,incl,timeYears){
-  const M=((2*Math.PI*timeYears)/period)%(2*Math.PI);
-  let E=M;
-  // Newton-Raphson iterations (6 is overkill but safe)
-  for(let i=0;i<6;i++) E=E-(E-ecc*Math.sin(E)-M)/(1-ecc*Math.cos(E));
+  if(!period||!Number.isFinite(period)) return {x:sma,y:0};
+  const e=Math.max(0,Math.min(0.9999,ecc||0));
+  const twoPi=Math.PI*2;
+  // Normalize mean anomaly M to [-PI, PI] for fast, uniform Newton-Raphson convergence
+  let M=((twoPi*timeYears)/period)%twoPi;
+  if(M>Math.PI) M-=twoPi;
+  else if(M<-Math.PI) M+=twoPi;
+  let E=M+e*Math.sin(M);
+  for(let i=0;i<8;i++){
+    const f=E-e*Math.sin(E)-M;
+    const df=1-e*Math.cos(E);
+    E-=f/df;
+  }
   const cosE=Math.cos(E),sinE=Math.sin(E);
-  const r=sma*(1-ecc*cosE);
-  const cosV=(cosE-ecc)/(1-ecc*cosE);
-  const sinV=Math.sqrt(1-ecc*ecc)*sinE/(1-ecc*cosE);
-  const inclR=incl*Math.PI/180;
+  const r=sma*(1-e*cosE);
+  const cosV=(cosE-e)/(1-e*cosE);
+  const sinV=(Math.sqrt(1-e*e)*sinE)/(1-e*cosE);
+  const inclR=(incl||0)*Math.PI/180;
   // Project to 2D (x-y plane, y foreshortened by cos(incl))
-  return{x:r*cosV,y:r*sinV*Math.cos(inclR)};
+  return {x:r*cosV,y:r*sinV*Math.cos(inclR)};
+}
+
+function orbitEllipseSemiMinor(a,ecc,incl){
+  const e=Math.max(0,Math.min(0.9999,ecc||0));
+  const inclR=(incl||0)*Math.PI/180;
+  return a*Math.sqrt(1-e*e)*Math.cos(inclR);
 }
 
 // ════════════════════════════════════════════
@@ -616,35 +746,215 @@ function orbitalPos(sma,period,ecc,incl,timeYears){
 // ════════════════════════════════════════════
 
 function toScreen(wx,wy){
-  return{x:canvas.width/2+S.cx+wx*S.scale,y:canvas.height/2+S.cy+wy*S.scale};
+  return {x:S.viewW/2+S.cx+wx*S.scale,y:S.viewH/2+S.cy+wy*S.scale};
 }
 function toWorld(sx,sy){
-  return{x:(sx-canvas.width/2-S.cx)/S.scale,y:(sy-canvas.height/2-S.cy)/S.scale};
+  return {x:(sx-S.viewW/2-S.cx)/S.scale,y:(sy-S.viewH/2-S.cy)/S.scale};
 }
 
 // ════════════════════════════════════════════
 // DRAW
 // ════════════════════════════════════════════
 
-// Store hit-test data
-const hitmap={}; // id -> {sx,sy,sr}
+// Store hit-test data (rebuilt every frame so hidden objects never leave stale hitboxes)
+const hitmap={};
+
+function clearHitmap(){
+  for(const k of Object.keys(hitmap)) delete hitmap[k];
+}
+
+function hitTest(mx,my){
+  let bestKey=null;
+  let bestScore=Infinity;
+  for(const [k,v] of Object.entries(hitmap)){
+    const dx=mx-v.sx,dy=my-v.sy;
+    const d2=dx*dx+dy*dy;
+    if(d2<=v.sr*v.sr){
+      // Slightly prefer moons when directly under the pointer so parent discs don't swallow them
+      const score=v.kind==='moon'?Math.sqrt(d2)*0.7:Math.sqrt(d2);
+      if(score<bestScore){
+        bestScore=score;
+        bestKey=k;
+      }
+    }
+  }
+  return bestKey;
+}
+
+function formatYear(year){
+  return year<0?`${Math.abs(Math.floor(year))} BC`:`AD ${year.toFixed(1)}`;
+}
+
+function updateHudDate(){
+  const year=2000+S.timeOffset;
+  document.getElementById('hud-date').textContent=formatYear(year);
+}
+
+function drawOrbitingBody(b,cx,cy,isDwarf){
+  const pos=orbitalPos(b.sma,b.period,b.ecc,b.incl,S.timeOffset);
+
+  // Trail
+  if(S.showTrails){
+    if(!S.trails[b.id]) S.trails[b.id]=[];
+    const trail=S.trails[b.id];
+    const last=trail[trail.length-1];
+    if(!last||Math.hypot(pos.x-last.x,pos.y-last.y)>0.15){
+      trail.push({x:pos.x,y:pos.y});
+      if(trail.length>S.trailLen) trail.shift();
+    }
+    if(trail.length>1){
+      ctx.beginPath();
+      const sc0=toScreen(trail[0].x,trail[0].y);
+      ctx.moveTo(sc0.x,sc0.y);
+      for(let i=1;i<trail.length;i++){
+        const sc=toScreen(trail[i].x,trail[i].y);
+        ctx.lineTo(sc.x,sc.y);
+      }
+      ctx.strokeStyle=b.color+'55';
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+  }
+
+  // Orbit ellipse (exact projected foreshortening matching orbitalPos)
+  if(S.showOrbits){
+    const a=b.sma*S.scale;
+    const bAxis=orbitEllipseSemiMinor(a,b.ecc,b.incl);
+    const f=b.sma*b.ecc*S.scale;
+    ctx.beginPath();
+    ctx.ellipse(cx-f,cy,a,bAxis,0,0,Math.PI*2);
+    if(b.id===S.selectedId){
+      ctx.strokeStyle='rgba(200,200,220,0.32)';
+      ctx.lineWidth=1;
+    } else {
+      ctx.strokeStyle=isDwarf?'rgba(255,255,255,0.04)':'rgba(255,255,255,0.07)';
+      ctx.lineWidth=0.5;
+    }
+    ctx.stroke();
+  }
+
+  const sc=toScreen(pos.x,pos.y);
+  const pr=isDwarf
+    ? Math.max(1.8,b.radius*Math.sqrt(S.scale)*0.75)
+    : Math.max(2,b.radius*Math.sqrt(S.scale));
+
+  // Saturn rings (back arc behind disc)
+  if(b.hasRings){
+    const rIn=pr*1.45,rOut=pr*2.5;
+    ctx.beginPath();
+    ctx.ellipse(sc.x,sc.y,rOut,rOut*0.28,0.35,Math.PI,Math.PI*2);
+    ctx.strokeStyle='rgba(210,190,140,0.28)';
+    ctx.lineWidth=(rOut-rIn)*0.8;
+    ctx.stroke();
+  }
+
+  // Selection/hover ring
+  if(b.id===S.selectedId||b.id===S.hoveredId){
+    ctx.beginPath();
+    ctx.arc(sc.x,sc.y,pr+5,0,Math.PI*2);
+    ctx.strokeStyle=b.id===S.selectedId?'rgba(255,255,255,0.75)':'rgba(255,255,255,0.3)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  }
+
+  // Body disc
+  ctx.beginPath();
+  ctx.arc(sc.x,sc.y,pr,0,Math.PI*2);
+  ctx.fillStyle=isDwarf?(b.color+'cc'):b.color;
+  ctx.fill();
+
+  // Saturn rings (front arc in front of disc)
+  if(b.hasRings){
+    const rIn=pr*1.45,rOut=pr*2.5;
+    ctx.beginPath();
+    ctx.ellipse(sc.x,sc.y,rOut,rOut*0.28,0.35,0,Math.PI);
+    ctx.strokeStyle='rgba(225,205,155,0.42)';
+    ctx.lineWidth=(rOut-rIn)*0.8;
+    ctx.stroke();
+  }
+
+  // Active mission indicator
+  const hasActive=(b.missions||[]).some(m=>m.status==='active');
+  if(hasActive){
+    ctx.beginPath();
+    ctx.arc(sc.x+pr*0.7,sc.y-pr*0.7,Math.max(1.5,2*Math.sqrt(S.scale)),0,Math.PI*2);
+    ctx.fillStyle='#5ec492';
+    ctx.fill();
+  }
+
+  // Labels
+  const labelMinScale=isDwarf?0.35:0.3;
+  if(S.showLabels&&S.scale>labelMinScale){
+    const alpha=Math.min(1,(S.scale-labelMinScale)/0.4);
+    ctx.globalAlpha=isDwarf?alpha*0.75:alpha;
+    ctx.font=`${Math.max(9,(isDwarf?8.5:10)+2*Math.sqrt(S.scale))}px 'Space Mono',monospace`;
+    ctx.fillStyle=isDwarf?'#9696b4':'#b8b8d0';
+    ctx.textAlign='center';
+    ctx.fillText(b.name,sc.x,sc.y+pr+13);
+    ctx.globalAlpha=1;
+  }
+
+  // Moons
+  if(S.showMoons&&b.moons){
+    for(const m of b.moons){
+      const dir=m.retrograde?-1:1;
+      const mAngle=dir*(S.timeOffset/m.period)*Math.PI*2;
+      if(S.showOrbits){
+        ctx.beginPath();
+        ctx.ellipse(sc.x,sc.y,m.a*S.scale,m.a*S.scale*0.7,0,0,Math.PI*2);
+        ctx.strokeStyle='rgba(255,255,255,0.08)';
+        ctx.lineWidth=0.5;
+        ctx.stroke();
+      }
+      const mx2=pos.x+m.a*Math.cos(mAngle);
+      const my2=pos.y+m.a*Math.sin(mAngle)*0.7;
+      const msc=toScreen(mx2,my2);
+      const mr=Math.max(1.2,m.radius*Math.sqrt(S.scale)*0.6);
+      ctx.beginPath();
+      ctx.arc(msc.x,msc.y,mr,0,Math.PI*2);
+      ctx.fillStyle=m.color;
+      ctx.fill();
+      if(S.showLabels&&S.scale>1.2){
+        ctx.font=`8px 'Space Mono',monospace`;
+        ctx.fillStyle='#8c8ca8';
+        ctx.textAlign='center';
+        ctx.fillText(m.name,msc.x,msc.y+mr+9);
+      }
+      hitmap['moon:'+b.id+':'+m.name]={
+        sx:msc.x,sy:msc.y,sr:Math.max(5,mr+4),
+        kind:'moon',parentId:b.id,moonName:m.name,moonData:m
+      };
+    }
+  }
+
+  hitmap[b.id]={sx:sc.x,sy:sc.y,sr:Math.max(9,pr+5),kind:isDwarf?'dwarf':'planet',id:b.id};
+}
 
 function drawFrame(){
-  const W=canvas.width,H=canvas.height;
+  const W=S.viewW,H=S.viewH;
+  if(!W||!H) return;
+  clearHitmap();
   ctx.clearRect(0,0,W,H);
 
-  const cx=W/2+S.cx, cy=H/2+S.cy;
+  const cx=W/2+S.cx,cy=H/2+S.cy;
 
   // ── SUN ──
-  const sunGrad=ctx.createRadialGradient(cx,cy,0,cx,cy,40*S.scale);
+  const sunGlowR=40*S.scale;
+  const sunGrad=ctx.createRadialGradient(cx,cy,0,cx,cy,sunGlowR);
   sunGrad.addColorStop(0,'rgba(255,255,255,1)');
   sunGrad.addColorStop(0.3,'rgba(255,255,220,0.6)');
   sunGrad.addColorStop(1,'rgba(255,255,200,0)');
-  ctx.beginPath();ctx.arc(cx,cy,40*S.scale,0,Math.PI*2);
+  ctx.beginPath();ctx.arc(cx,cy,sunGlowR,0,Math.PI*2);
   ctx.fillStyle=sunGrad;ctx.fill();
-  ctx.beginPath();ctx.arc(cx,cy,Math.max(4,14*Math.sqrt(S.scale)),0,Math.PI*2);
+  const sunR=Math.max(4,14*Math.sqrt(S.scale));
+  if(S.selectedId==='sun'||S.hoveredId==='sun'){
+    ctx.beginPath();ctx.arc(cx,cy,sunR+6,0,Math.PI*2);
+    ctx.strokeStyle=S.selectedId==='sun'?'rgba(255,255,255,0.75)':'rgba(255,255,255,0.3)';
+    ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.beginPath();ctx.arc(cx,cy,sunR,0,Math.PI*2);
   ctx.fillStyle='#ffffff';ctx.fill();
-  hitmap['sun']={sx:cx,sy:cy,sr:Math.max(8,14*Math.sqrt(S.scale))};
+  hitmap['sun']={sx:cx,sy:cy,sr:Math.max(10,sunR+3),kind:'sun',id:'sun'};
 
   // ── ASTEROID BELT ──
   if(S.showBelt&&S.beltParticles){
@@ -658,119 +968,18 @@ function drawFrame(){
     }
   }
 
-  // ── DWARFS (subtle) ──
+  // ── DWARFS ──
   for(const d of DWARFS){
-    const pos=orbitalPos(d.sma,d.period,d.ecc,d.incl,S.timeOffset);
-    const sc=toScreen(pos.x,pos.y);
-    if(S.showOrbits){
-      const a=d.sma*S.scale,b=a*Math.sqrt(1-d.ecc*d.ecc);
-      const f=d.sma*d.ecc*S.scale;
-      ctx.beginPath();ctx.ellipse(cx-f,cy,a,b,0,0,Math.PI*2);
-      ctx.strokeStyle='rgba(255,255,255,0.03)';ctx.lineWidth=0.5;ctx.stroke();
-    }
-    const r=Math.max(1.5,d.radius*Math.sqrt(S.scale)*0.6);
-    ctx.beginPath();ctx.arc(sc.x,sc.y,r,0,Math.PI*2);
-    ctx.fillStyle=d.color+'88';ctx.fill();
+    drawOrbitingBody(d,cx,cy,true);
   }
 
   // ── PLANETS ──
-  const year=2000+S.timeOffset;
   for(const id of PLANET_ORDER){
-    const b=PLANETS[id];
-    const pos=orbitalPos(b.sma,b.period,b.ecc,b.incl,S.timeOffset);
-
-    // Trail
-    if(S.showTrails){
-      if(!S.trails[id]) S.trails[id]=[];
-      S.trails[id].push({x:pos.x,y:pos.y});
-      if(S.trails[id].length>S.trailLen) S.trails[id].shift();
-      const trail=S.trails[id];
-      if(trail.length>1){
-        ctx.beginPath();
-        const sc0=toScreen(trail[0].x,trail[0].y);
-        ctx.moveTo(sc0.x,sc0.y);
-        for(let i=1;i<trail.length;i++){
-          const sc=toScreen(trail[i].x,trail[i].y);ctx.lineTo(sc.x,sc.y);
-        }
-        ctx.strokeStyle=b.color+'55';ctx.lineWidth=1;ctx.stroke();
-      }
-    }
-
-    // Orbit ellipse
-    if(S.showOrbits){
-      const a=b.sma*S.scale,bAxis=a*Math.sqrt(1-b.ecc*b.ecc);
-      const f=b.sma*b.ecc*S.scale;
-      ctx.beginPath();ctx.ellipse(cx-f,cy,a,bAxis,0,0,Math.PI*2);
-      ctx.strokeStyle=id===S.selectedId?'rgba(200,200,220,0.25)':'rgba(255,255,255,0.06)';
-      ctx.lineWidth=id===S.selectedId?1:0.5;ctx.stroke();
-    }
-
-    const sc=toScreen(pos.x,pos.y);
-    const pr=Math.max(2,b.radius*Math.sqrt(S.scale));
-
-    // Saturn rings
-    if(b.hasRings){
-      const rIn=pr*1.45,rOut=pr*2.5;
-      ctx.beginPath();
-      ctx.ellipse(sc.x,sc.y,rOut,rOut*0.28,0.35,0,Math.PI*2);
-      ctx.strokeStyle='rgba(210,190,140,0.28)';
-      ctx.lineWidth=(rOut-rIn)*0.8;ctx.stroke();
-    }
-
-    // Selection/hover ring
-    if(id===S.selectedId||id===S.hoveredId){
-      ctx.beginPath();ctx.arc(sc.x,sc.y,pr+5,0,Math.PI*2);
-      ctx.strokeStyle=id===S.selectedId?'rgba(255,255,255,0.7)':'rgba(255,255,255,0.25)';
-      ctx.lineWidth=1;ctx.stroke();
-    }
-
-    // Planet disc
-    ctx.beginPath();ctx.arc(sc.x,sc.y,pr,0,Math.PI*2);
-    ctx.fillStyle=b.color;ctx.fill();
-
-    // Active mission indicator
-    const hasActive=(b.missions||[]).some(m=>m.status==='active');
-    if(hasActive){
-      ctx.beginPath();ctx.arc(sc.x+pr*0.7,sc.y-pr*0.7,Math.max(1.5,2*Math.sqrt(S.scale)),0,Math.PI*2);
-      ctx.fillStyle='#5b8';ctx.fill();
-    }
-
-    // Labels
-    if(S.showLabels&&S.scale>0.3){
-      const alpha=Math.min(1,(S.scale-0.3)/0.4);
-      ctx.globalAlpha=alpha;
-      ctx.font=`${Math.max(9,10+2*Math.sqrt(S.scale))}px 'Space Mono',monospace`;
-      ctx.fillStyle='#b0b0c8';ctx.textAlign='center';
-      ctx.fillText(b.name,sc.x,sc.y+pr+13);
-      ctx.globalAlpha=1;
-    }
-
-    // Moons
-    if(S.showMoons&&b.moons){
-      for(const m of b.moons){
-        const moonT=S.timeOffset*365.25; // in days
-        const mAngle=(moonT/m.period/365.25)*Math.PI*2;
-        const mx2=pos.x+m.a*Math.cos(mAngle);
-        const my2=pos.y+m.a*Math.sin(mAngle)*0.7;
-        const msc=toScreen(mx2,my2);
-        const mr=Math.max(1,m.radius*Math.sqrt(S.scale)*0.6);
-        ctx.beginPath();ctx.arc(msc.x,msc.y,mr,0,Math.PI*2);
-        ctx.fillStyle=m.color;ctx.fill();
-        if(S.showLabels&&S.scale>1.5){
-          ctx.font=`8px 'Space Mono',monospace`;
-          ctx.fillStyle='#606070';ctx.textAlign='center';
-          ctx.fillText(m.name,msc.x,msc.y+mr+9);
-        }
-        hitmap['moon_'+id+'_'+m.name]={sx:msc.x,sy:msc.y,sr:Math.max(4,mr+3),moonData:m,parentId:id};
-      }
-    }
-
-    hitmap[id]={sx:sc.x,sy:sc.y,sr:Math.max(8,pr+4)};
+    drawOrbitingBody(PLANETS[id],cx,cy,false);
   }
 
   // ── HUD ──
-  const displayYear=year<0?`${Math.abs(Math.floor(year))} BC`:`AD ${year.toFixed(1)}`;
-  document.getElementById('hud-date').textContent=displayYear;
+  updateHudDate();
   document.getElementById('hud-zoom').textContent=`ZOOM ×${S.scale.toFixed(2)}`;
 }
 
@@ -778,23 +987,34 @@ function drawFrame(){
 // ANIMATION LOOP
 // ════════════════════════════════════════════
 
+function syncScrubberUI(){
+  const sl=document.getElementById('year-slider');
+  const clamped=Math.max(MIN_OFFSET,Math.min(MAX_OFFSET,S.timeOffset));
+  sl.value=String(Math.round(clamped));
+  document.getElementById('scrub-year-lbl').textContent=String(Math.floor(2000+S.timeOffset));
+}
+
 function loop(ts){
-  if(!S.lastTs) S.lastTs=ts;
-  const dt=(ts-S.lastTs)/1000;
+  if(S.lastTs===null) S.lastTs=ts;
+  // Clamp dt to 100ms so switching browser tabs never causes multi-decade jumps
+  const dt=Math.min(0.1,Math.max(0,(ts-S.lastTs)/1000));
   S.lastTs=ts;
 
   if(!S.paused){
     S.timeOffset+=dt*S.speeds[S.speedIdx]*0.05;
-    // Keep scrubber in sync
-    if(S.scrubberOpen){
-      const sl=document.getElementById('year-slider');
-      sl.value=Math.max(-70,Math.min(125,S.timeOffset));
-      document.getElementById('scrub-year-lbl').textContent=Math.floor(2000+S.timeOffset);
-    }
+    if(S.scrubberOpen) syncScrubberUI();
   }
 
-  // Fly-to animation
+  // Fly-to animation (dynamically tracks moving bodies so high speeds still land dead-center)
   if(S.flyTarget){
+    if(S.flyTarget.id&&S.flyTarget.id!=='sun'){
+      const b=getBodyById(S.flyTarget.id);
+      if(b&&b.sma){
+        const pos=orbitalPos(b.sma,b.period,b.ecc,b.incl,S.timeOffset);
+        S.flyTarget.cx=-(pos.x*S.flyTarget.scale);
+        S.flyTarget.cy=-(pos.y*S.flyTarget.scale);
+      }
+    }
     S.flyProgress=Math.min(1,S.flyProgress+dt*1.8);
     const t=1-Math.pow(1-S.flyProgress,4); // ease-out-quart
     S.cx=S.flyCx*(1-t)+S.flyTarget.cx*t;
@@ -811,47 +1031,70 @@ function loop(ts){
 function resizeCanvases(){
   const wrap=document.getElementById('canvas-wrap');
   const W=wrap.clientWidth,H=wrap.clientHeight;
-  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  if(!W||!H) return;
+  if(S.viewW!==W||S.viewH!==H||S.dpr!==dpr){
+    S.viewW=W;S.viewH=H;S.dpr=dpr;
+    canvas.width=Math.round(W*dpr);
+    canvas.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    buildStars();
+  }
 }
 
 // ════════════════════════════════════════════
 // INPUT
 // ════════════════════════════════════════════
 
+function positionTooltip(tip,clientX,clientY){
+  tip.style.display='block';
+  const w=tip.offsetWidth||160;
+  const h=tip.offsetHeight||24;
+  const left=Math.min(window.innerWidth-w-8,Math.max(8,clientX+14));
+  const top=Math.min(window.innerHeight-h-8,Math.max(8,clientY-8));
+  tip.style.left=left+'px';
+  tip.style.top=top+'px';
+}
+
 canvas.addEventListener('mousedown',e=>{
   S.isPanning=true;
+  S.panMoved=false;
+  S.flyTarget=null;
+  S.panOrigin={x:e.clientX,y:e.clientY};
   S.panStart={x:e.clientX-S.cx,y:e.clientY-S.cy};
 });
 window.addEventListener('mouseup',()=>{S.isPanning=false;});
 window.addEventListener('mousemove',e=>{
   if(S.isPanning){
+    if(Math.hypot(e.clientX-S.panOrigin.x,e.clientY-S.panOrigin.y)>4) S.panMoved=true;
     S.cx=e.clientX-S.panStart.x;
     S.cy=e.clientY-S.panStart.y;
+    document.getElementById('tooltip').style.display='none';
     return;
   }
   const rect=canvas.getBoundingClientRect();
   const mx=e.clientX-rect.left,my=e.clientY-rect.top;
-  let hit=null;
-  for(const [k,v] of Object.entries(hitmap)){
-    const dx=mx-v.sx,dy=my-v.sy;
-    if(dx*dx+dy*dy<=v.sr*v.sr){hit=k;break;}
+  if(mx<0||my<0||mx>rect.width||my>rect.height){
+    S.hoveredId=null;
+    document.getElementById('tooltip').style.display='none';
+    return;
   }
+  const hit=hitTest(mx,my);
   S.hoveredId=hit;
   const tip=document.getElementById('tooltip');
-  if(hit){
+  if(hit&&hitmap[hit]){
+    const entry=hitmap[hit];
     canvas.style.cursor='pointer';
-    tip.style.display='block';
-    tip.style.left=(e.clientX+14)+'px';
-    tip.style.top=(e.clientY-8)+'px';
-    if(hit.startsWith('moon_')){
-      const parts=hit.split('_');
-      tip.textContent=parts[2]+' · Moon of '+PLANETS[parts[1]].name;
-    } else if(hit==='sun'){
+    if(entry.kind==='moon'){
+      const parent=PLANETS[entry.parentId];
+      tip.textContent=entry.moonName+' · Moon of '+(parent?parent.name:'');
+    } else if(entry.kind==='sun'){
       tip.textContent='The Sun · G2V Star';
-    } else if(PLANETS[hit]){
-      const b=PLANETS[hit];
-      tip.textContent=b.name+' · '+b.type+' · '+b.distAU+' AU';
+    } else {
+      const b=getBodyById(entry.id);
+      tip.textContent=b?(b.name+' · '+b.type+' · '+b.distAU+' AU'):'';
     }
+    positionTooltip(tip,e.clientX,e.clientY);
   } else {
     canvas.style.cursor=S.isPanning?'grabbing':'grab';
     tip.style.display='none';
@@ -859,25 +1102,39 @@ window.addEventListener('mousemove',e=>{
 });
 
 canvas.addEventListener('click',e=>{
-  if(!S.hoveredId){closePanel();return;}
-  const id=S.hoveredId;
-  if(id.startsWith('moon_')){
-    const parts=id.split('_');
-    const parent=PLANETS[parts[1]];
-    const moon=parent.moons.find(m=>m.name===parts[2]);
-    if(moon) showMoonPanel(moon,parent);
-  } else if(id==='sun'){
-    showSunPanel();
-  } else if(PLANETS[id]){
-    selectBody(id);
-    flyTo(id);
+  if(S.panMoved){
+    S.panMoved=false;
+    return;
+  }
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  const hit=hitTest(mx,my);
+  if(!hit||!hitmap[hit]){
+    closePanel();
+    return;
+  }
+  const entry=hitmap[hit];
+  if(entry.kind==='moon'){
+    const parent=PLANETS[entry.parentId];
+    if(parent&&entry.moonData) showMoonPanel(entry.moonData,parent);
+  } else {
+    selectBody(entry.id);
+    flyTo(entry.id);
   }
 });
 
 canvas.addEventListener('wheel',e=>{
   e.preventDefault();
+  S.flyTarget=null;
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  const before=toWorld(mx,my);
   const factor=e.deltaY<0?1.12:0.89;
-  S.scale=Math.max(S.minScale,Math.min(S.maxScale,S.scale*factor));
+  const nextScale=Math.max(S.minScale,Math.min(S.maxScale,S.scale*factor));
+  S.scale=nextScale;
+  // Keep world point under cursor fixed on screen
+  S.cx=mx-S.viewW/2-before.x*S.scale;
+  S.cy=my-S.viewH/2-before.y*S.scale;
 },{passive:false});
 
 // Pinch zoom
@@ -885,15 +1142,21 @@ let lastPinchDist=null;
 canvas.addEventListener('touchstart',e=>{
   if(e.touches.length===1){
     S.isPanning=true;
+    S.panMoved=false;
+    S.flyTarget=null;
+    S.panOrigin={x:e.touches[0].clientX,y:e.touches[0].clientY};
     S.panStart={x:e.touches[0].clientX-S.cx,y:e.touches[0].clientY-S.cy};
   } else if(e.touches.length===2){
     S.isPanning=false;
+    S.panMoved=true;
+    S.flyTarget=null;
     lastPinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
   }
 },{passive:true});
 canvas.addEventListener('touchmove',e=>{
   e.preventDefault();
   if(e.touches.length===1&&S.isPanning){
+    if(Math.hypot(e.touches[0].clientX-S.panOrigin.x,e.touches[0].clientY-S.panOrigin.y)>6) S.panMoved=true;
     S.cx=e.touches[0].clientX-S.panStart.x;
     S.cy=e.touches[0].clientY-S.panStart.y;
   } else if(e.touches.length===2&&lastPinchDist){
@@ -909,48 +1172,69 @@ canvas.addEventListener('touchend',()=>{S.isPanning=false;lastPinchDist=null;});
 // ════════════════════════════════════════════
 
 function flyTo(id){
-  const b=PLANETS[id];
+  const b=getBodyById(id);
   if(!b) return;
-  const pos=orbitalPos(b.sma,b.period,b.ecc,b.incl,S.timeOffset);
-  const targetScale=Math.max(0.5,Math.min(4,80/b.sma));
-  const targetCx=-(pos.x*targetScale);
-  const targetCy=-(pos.y*targetScale);
+  let targetScale,targetCx,targetCy;
+  if(id==='sun'){
+    targetScale=1.2;
+    targetCx=0;
+    targetCy=0;
+  } else {
+    const pos=orbitalPos(b.sma,b.period,b.ecc,b.incl,S.timeOffset);
+    targetScale=Math.max(0.5,Math.min(4,80/b.sma));
+    targetCx=-(pos.x*targetScale);
+    targetCy=-(pos.y*targetScale);
+  }
 
   S.flyCx=S.cx;S.flyCy=S.cy;S.flyScale=S.scale;
   S.flyProgress=0;
-  S.flyTarget={cx:targetCx,cy:targetCy,scale:targetScale};
+  S.flyTarget={id,cx:targetCx,cy:targetCy,scale:targetScale};
 
   const toast=document.getElementById('flyto-toast');
   toast.textContent=`Flying to ${b.name}...`;
   toast.style.display='block';
-  setTimeout(()=>{toast.style.display='none';},1800);
+  if(S.flyToastTimer) clearTimeout(S.flyToastTimer);
+  S.flyToastTimer=setTimeout(()=>{
+    toast.style.display='none';
+    S.flyToastTimer=null;
+  },1800);
 }
 
 // ════════════════════════════════════════════
-// PANEL RENDERING
+// PANEL RENDERING (safe escaping + delegated events)
 // ════════════════════════════════════════════
 
 function statusCls(s){return{past:'s-past',active:'s-active',planned:'s-planned',future:'s-future'}[s]||'s-future';}
 
+function updateHudBody(label){
+  const el=document.getElementById('hud-body');
+  if(label){
+    el.textContent=label;
+    el.style.display='block';
+  } else {
+    el.textContent='';
+    el.style.display='none';
+  }
+}
+
 function renderMissions(missions,era){
-  const filter={all:()=>true,past:m=>m.status==='past',present:m=>m.status==='active',future:m=>['planned','future'].includes(m.status)};
-  const filtered=(missions||[]).filter(filter[era]||filter.all);
+  const filtered=filterMissionsByEra(missions,era);
   if(!filtered.length) return '<div class="d-desc">No missions match current era filter.</div>';
   return filtered.map(m=>`
     <div class="mission-row">
-      <span class="mission-year">${m.year}</span>
+      <span class="mission-year">${escapeHtml(m.year)}</span>
       <div class="mission-body">
-        <div class="mission-name">${m.name}</div>
-        <div class="mission-agency">${m.agency}</div>
-        <div class="mission-desc">${m.desc}</div>
+        <div class="mission-name">${escapeHtml(m.name)}</div>
+        <div class="mission-agency">${escapeHtml(m.agency)}</div>
+        <div class="mission-desc">${escapeHtml(m.desc)}</div>
       </div>
-      <span class="m-status ${statusCls(m.status)}">${m.status}</span>
+      <span class="m-status ${statusCls(m.status)}">${escapeHtml(m.status)}</span>
     </div>`).join('');
 }
 
 function renderMoonsSection(planet){
   if(!planet.moons||!planet.moons.length) return '';
-  const chips=planet.moons.map(m=>`<span class="moon-chip" onclick="showMoonPanel(${JSON.stringify(m).replace(/"/g,"'")},PLANETS['${planet.id}'])">${m.name}</span>`).join('');
+  const chips=planet.moons.map(m=>`<button type="button" class="moon-chip" data-action="moon" data-planet="${escapeHtml(planet.id)}" data-moon="${escapeHtml(m.name)}">${escapeHtml(m.name)}</button>`).join('');
   return `<div class="d-section">
     <div class="d-section-title">Major Moons (click to explore)</div>
     <div>${chips}</div>
@@ -958,187 +1242,330 @@ function renderMoonsSection(planet){
 }
 
 function showBodyPanel(body){
-  const factsHTML=Object.entries(body.facts||{}).map(([k,v])=>`<div><div class="d-kv-key">${k}</div><div class="d-kv-val">${v}</div></div>`).join('');
+  const factsHTML=Object.entries(body.facts||{}).map(([k,v])=>`<div><div class="d-kv-key">${escapeHtml(k)}</div><div class="d-kv-val">${escapeHtml(v)}</div></div>`).join('');
+  const subtitle=body.id==='sun'
+    ? escapeHtml(body.subtitle||'G2V Main Sequence Star')
+    : `${escapeHtml(body.distAU)} AU from Sun`;
+  const missionTitle=body.id==='sun'?'Solar Observers':'Missions & Exploration';
+  const hasMoons=Array.isArray(body.moons)&&body.moons.length>0;
   document.getElementById('detail-content').innerHTML=`
     <div class="d-header">
       <div>
-        <div class="d-name">${body.name}</div>
-        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:3px">${body.distAU} AU from Sun</div>
+        <div class="d-name">${escapeHtml(body.name)}</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:3px">${subtitle}</div>
       </div>
-      <div class="d-badge">${body.type}</div>
+      <div class="d-badge">${escapeHtml(body.type)}</div>
     </div>
-    <div class="d-section"><div class="d-section-title">Overview</div><div class="d-desc">${body.description}</div></div>
+    <div class="d-section"><div class="d-section-title">Overview</div><div class="d-desc">${escapeHtml(body.description)}</div></div>
     <div class="d-section"><div class="d-section-title">Physical Data</div><div class="d-grid">${factsHTML}</div></div>
     ${renderMoonsSection(body)}
     <div class="d-section" style="border-bottom:none">
-      <div class="d-section-title">Missions & Exploration</div>
+      <div class="d-section-title">${missionTitle}</div>
       ${renderMissions(body.missions,S.era)}
     </div>
     <div class="d-section" style="border-top:1px solid var(--border);padding-top:10px;display:flex;gap:6px;flex-wrap:wrap">
-      <button class="ctrl-btn" style="font-size:10px;padding:5px 10px" onclick="flyTo('${body.id}')">⌖ Fly to</button>
-      <button class="ctrl-btn" style="font-size:10px;padding:5px 10px" onclick="S.showMoons=!S.showMoons;document.getElementById('btn-moons').classList.toggle('on',S.showMoons)">⊙ Toggle Moons</button>
+      <button type="button" class="ctrl-btn" style="font-size:10px;padding:5px 10px" data-action="flyto" data-id="${escapeHtml(body.id)}">⌖ Fly to</button>
+      ${hasMoons?'<button type="button" class="ctrl-btn" style="font-size:10px;padding:5px 10px" data-action="toggle-moons">⊙ Toggle Moons</button>':''}
     </div>`;
   document.getElementById('detail-panel').classList.add('visible');
+  updateHudBody(body.id==='sun'
+    ? 'SELECTED · THE SUN · G2V STAR'
+    : `SELECTED · ${body.name.toUpperCase()} · ${body.distAU} AU`);
 }
 
 function showSunPanel(){
-  document.getElementById('detail-content').innerHTML=`
-    <div class="d-header"><div><div class="d-name">The Sun</div><div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:3px">G2V Main Sequence Star</div></div><div class="d-badge">Star</div></div>
-    <div class="d-section"><div class="d-section-title">Overview</div><div class="d-desc">The Sun contains 99.86% of all solar system mass. A G-type main-sequence star, 4.6 billion years old with ~5 billion years remaining. Every 11 years its magnetic poles flip, driving cycles of solar activity.</div></div>
-    <div class="d-section"><div class="d-section-title">Physical Data</div><div class="d-grid">
-      <div><div class="d-kv-key">Mass</div><div class="d-kv-val">1.989×10³⁰ kg</div></div>
-      <div><div class="d-kv-key">Diameter</div><div class="d-kv-val">1,392,000 km</div></div>
-      <div><div class="d-kv-key">Surface Temp</div><div class="d-kv-val">5,778 K</div></div>
-      <div><div class="d-kv-key">Core Temp</div><div class="d-kv-val">15.7 million K</div></div>
-      <div><div class="d-kv-key">Age</div><div class="d-kv-val">4.6 Gyr</div></div>
-      <div><div class="d-kv-key">Rotation</div><div class="d-kv-val">25–35 days</div></div>
-    </div></div>
-    <div class="d-section" style="border-bottom:none"><div class="d-section-title">Solar Observers</div>
-      <div class="mission-row"><span class="mission-year">1990</span><div class="mission-body"><div class="mission-name">Ulysses</div><div class="mission-agency">ESA/NASA</div><div class="mission-desc">First polar orbit of the Sun</div></div><span class="m-status s-past">past</span></div>
-      <div class="mission-row"><span class="mission-year">1995</span><div class="mission-body"><div class="mission-name">SOHO</div><div class="mission-agency">ESA/NASA</div><div class="mission-desc">L1 solar observer; 30 years of continuous data</div></div><span class="m-status s-active">active</span></div>
-      <div class="mission-row"><span class="mission-year">2018</span><div class="mission-body"><div class="mission-name">Parker Solar Probe</div><div class="mission-agency">NASA</div><div class="mission-desc">Record: 6.9 million km from Sun; 690,000 km/h — fastest object ever built</div></div><span class="m-status s-active">active</span></div>
-      <div class="mission-row"><span class="mission-year">2020</span><div class="mission-body"><div class="mission-name">Solar Orbiter</div><div class="mission-agency">ESA</div><div class="mission-desc">First images of Sun's poles; discovered "campfires"</div></div><span class="m-status s-active">active</span></div>
-    </div>`;
-  document.getElementById('detail-panel').classList.add('visible');
+  S.selectedId='sun';
+  document.querySelectorAll('.body-item').forEach(el=>el.classList.toggle('selected',el.dataset.id==='sun'));
+  showBodyPanel(SUN);
 }
 
 function showMoonPanel(moon,parent){
+  S.selectedId=parent.id;
+  document.querySelectorAll('.body-item').forEach(el=>el.classList.toggle('selected',el.dataset.id===parent.id));
+  const periodDays=(moon.period*365.25).toFixed(2);
   document.getElementById('detail-content').innerHTML=`
     <div class="d-header">
-      <div><div class="d-name">${moon.name}</div><div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:3px">Moon of ${parent.name}</div></div>
+      <div><div class="d-name">${escapeHtml(moon.name)}</div><div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:3px">Moon of ${escapeHtml(parent.name)}${moon.retrograde?' · Retrograde':''}</div></div>
       <div class="d-badge">Moon</div>
     </div>
-    <div class="d-section"><div class="d-section-title">About</div><div class="d-desc">${moon.desc}</div></div>
+    <div class="d-section"><div class="d-section-title">About</div><div class="d-desc">${escapeHtml(moon.desc)}</div></div>
+    <div class="d-section"><div class="d-section-title">Orbital Info</div><div class="d-grid">
+      <div><div class="d-kv-key">Parent</div><div class="d-kv-val">${escapeHtml(parent.name)}</div></div>
+      <div><div class="d-kv-key">Display Period</div><div class="d-kv-val">${escapeHtml(periodDays)} d</div></div>
+    </div></div>
     <div class="d-section" style="border-bottom:none">
-      <button class="ctrl-btn on" style="font-size:10px;padding:5px 10px" onclick="selectBody('${parent.id}');flyTo('${parent.id}')">← Back to ${parent.name}</button>
+      <button type="button" class="ctrl-btn on" style="font-size:10px;padding:5px 10px" data-action="select-body" data-id="${escapeHtml(parent.id)}">← Back to ${escapeHtml(parent.name)}</button>
     </div>`;
   document.getElementById('detail-panel').classList.add('visible');
+  updateHudBody(`SELECTED · ${moon.name.toUpperCase()} (${parent.name.toUpperCase()})`);
 }
 
+document.getElementById('detail-content').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-action]');
+  if(!btn) return;
+  const action=btn.dataset.action;
+  if(action==='moon'){
+    const parent=PLANETS[btn.dataset.planet];
+    const moon=parent&&parent.moons?parent.moons.find(m=>m.name===btn.dataset.moon):null;
+    if(moon) showMoonPanel(moon,parent);
+  } else if(action==='flyto'){
+    flyTo(btn.dataset.id);
+  } else if(action==='toggle-moons'){
+    toggle('showMoons','btn-moons');
+  } else if(action==='select-body'){
+    selectBody(btn.dataset.id);
+    flyTo(btn.dataset.id);
+  }
+});
+
 function selectBody(id){
+  const body=getBodyById(id);
+  if(!body) return;
   S.selectedId=id;
   document.querySelectorAll('.body-item').forEach(el=>el.classList.toggle('selected',el.dataset.id===id));
-  if(PLANETS[id]) showBodyPanel(PLANETS[id]);
+  showBodyPanel(body);
+  if(window.innerWidth<=MOBILE_BP) closeMobileSidebar();
 }
 
 function closePanel(){
   S.selectedId=null;
   document.getElementById('detail-panel').classList.remove('visible');
   document.querySelectorAll('.body-item').forEach(el=>el.classList.remove('selected'));
+  updateHudBody('');
 }
 
 // ════════════════════════════════════════════
 // SIDEBAR
 // ════════════════════════════════════════════
 
+function buildSearchIndex(b){
+  const parts=[b.name,b.type,b.subtitle||''];
+  for(const m of (b.moons||[])) parts.push(m.name);
+  for(const ms of (b.missions||[])) parts.push(ms.name,ms.agency,String(ms.year),ms.desc);
+  return parts.join(' ').toLowerCase();
+}
+
 function buildSidebar(){
   const container=document.getElementById('body-list');
   container.innerHTML='';
 
-  const addHeader=label=>{
+  const addSection=(label,items)=>{
+    const sec=document.createElement('div');
+    sec.className='list-section';
     const h=document.createElement('div');
-    h.className='list-section-hdr';h.textContent=label;container.appendChild(h);
+    h.className='list-section-hdr';
+    h.textContent=label;
+    sec.appendChild(h);
+
+    for(const b of items){
+      const el=document.createElement('div');
+      el.className='body-item';
+      el.dataset.id=b.id;
+      el.dataset.search=buildSearchIndex(b);
+      el.setAttribute('role','button');
+      el.setAttribute('tabindex','0');
+      const dotStyle=b.id==='sun'
+        ? 'background:#fff;box-shadow:0 0 6px #fff8'
+        : `background:${escapeHtml(b.color||'#888')}`;
+      const subLabel=b.id==='sun'?'G2V Star · 4.6 Gyr':b.type;
+      const mCount=filterMissionsByEra(b.missions,S.era).length;
+      el.innerHTML=`<div class="body-dot" style="${dotStyle}"></div>
+        <div class="body-info"><div class="body-name">${escapeHtml(b.name)}</div><div class="body-type">${escapeHtml(subLabel)}</div></div>
+        <div class="body-badge" data-badge-for="${escapeHtml(b.id)}">${mCount}</div>`;
+      const onActivate=()=>{selectBody(b.id);flyTo(b.id);};
+      el.addEventListener('click',onActivate);
+      el.addEventListener('keydown',ev=>{
+        if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onActivate();}
+      });
+      sec.appendChild(el);
+    }
+    container.appendChild(sec);
   };
-  const addBody=(id,b,badge)=>{
-    const el=document.createElement('div');
-    el.className='body-item';el.dataset.id=id;
-    const mCount=(b.missions||[]).length;
-    el.innerHTML=`<div class="body-dot" style="background:${b.color||'#888'}"></div>
-      <div class="body-info"><div class="body-name">${b.name}</div><div class="body-type">${b.type}</div></div>
-      ${mCount?`<div class="body-badge">${mCount}</div>`:''}`;
-    el.addEventListener('click',()=>{selectBody(id);flyTo(id);});
-    container.appendChild(el);
-  };
 
-  addHeader('Star');
-  const sunEl=document.createElement('div');
-  sunEl.className='body-item';sunEl.dataset.id='sun';
-  sunEl.innerHTML=`<div class="body-dot" style="background:#fff;box-shadow:0 0 6px #fff8"></div><div class="body-info"><div class="body-name">The Sun</div><div class="body-type">G2V Star · 4.6 Gyr</div></div>`;
-  sunEl.addEventListener('click',()=>{showSunPanel();resetView();});
-  container.appendChild(sunEl);
+  addSection('Star',[SUN]);
+  addSection('Inner System',['mercury','venus','earth','mars'].map(id=>PLANETS[id]));
+  addSection('Outer System',['jupiter','saturn','uranus','neptune'].map(id=>PLANETS[id]));
+  addSection('Dwarf Planets',DWARFS);
+  updateSidebarBadges();
+}
 
-  addHeader('Inner System');
-  ['mercury','venus','earth','mars'].forEach(id=>addBody(id,PLANETS[id]));
-
-  addHeader('Outer System');
-  ['jupiter','saturn','uranus','neptune'].forEach(id=>addBody(id,PLANETS[id]));
-
-  addHeader('Dwarf Planets');
-  for(const d of DWARFS){
-    const el=document.createElement('div');el.className='body-item';el.dataset.id=d.id;
-    el.innerHTML=`<div class="body-dot" style="background:${d.color}88"></div><div class="body-info"><div class="body-name">${d.name}</div><div class="body-type">${d.type}</div></div>`;
-    container.appendChild(el);
-  }
+function updateSidebarBadges(){
+  document.querySelectorAll('.body-item').forEach(el=>{
+    const b=getBodyById(el.dataset.id);
+    if(!b) return;
+    const count=filterMissionsByEra(b.missions,S.era).length;
+    const badge=el.querySelector('.body-badge');
+    if(badge){
+      badge.textContent=String(count);
+      badge.style.display=(count>0||S.era!=='all')?'block':'none';
+    }
+    el.classList.toggle('era-muted',S.era!=='all'&&count===0);
+  });
 }
 
 function filterList(query){
-  const q=query.toLowerCase();
-  document.querySelectorAll('.body-item').forEach(el=>{
-    const name=el.querySelector('.body-name')?.textContent.toLowerCase()||'';
-    el.style.display=(q===''||name.includes(q))?'flex':'none';
+  const q=String(query||'').trim().toLowerCase();
+  const clearBtn=document.getElementById('search-clear');
+  if(clearBtn) clearBtn.style.display=q?'block':'none';
+  let visibleCount=0;
+  document.querySelectorAll('.list-section').forEach(sec=>{
+    let secVisible=0;
+    sec.querySelectorAll('.body-item').forEach(el=>{
+      const hay=el.dataset.search||el.querySelector('.body-name')?.textContent.toLowerCase()||'';
+      const match=q===''||hay.includes(q);
+      el.style.display=match?'flex':'none';
+      if(match){secVisible++;visibleCount++;}
+    });
+    sec.style.display=secVisible>0?'block':'none';
   });
+  const emptyEl=document.getElementById('search-empty');
+  if(emptyEl) emptyEl.style.display=(visibleCount===0&&q!=='')?'block':'none';
+}
+
+function clearSearch(){
+  const input=document.getElementById('search');
+  input.value='';
+  filterList('');
+  input.focus();
 }
 
 // ════════════════════════════════════════════
 // STATS
 // ════════════════════════════════════════════
 
-function updateStats(){
-  let total=0,active=0,planned=0;
-  for(const id of PLANET_ORDER){
-    for(const m of (PLANETS[id].missions||[])){
+function computeCatalogStats(){
+  const allBodies=[SUN,...PLANET_ORDER.map(id=>PLANETS[id]),...DWARFS];
+  let total=0,active=0,planned=0,moons=0;
+  for(const b of allBodies){
+    moons+=(b.moons||[]).length;
+    for(const m of (b.missions||[])){
       total++;
       if(m.status==='active') active++;
-      if(m.status==='planned') planned++;
+      if(m.status==='planned'||m.status==='future') planned++;
     }
   }
-  // Sun missions
-  total+=4;active+=3; // SOHO, Parker, Solar Orbiter
-  document.getElementById('s-missions').textContent=total;
-  document.getElementById('s-active').textContent=active;
-  document.getElementById('s-planned').textContent=planned;
+  return {bodies:allBodies.length,total,active,planned,moons};
+}
+
+function updateStats(){
+  const stats=computeCatalogStats();
+  document.getElementById('s-missions').textContent=String(stats.total);
+  document.getElementById('s-active').textContent=String(stats.active);
+  document.getElementById('s-planned').textContent=String(stats.planned);
+  document.getElementById('s-bodies').textContent=String(stats.bodies);
+
+  const lsBodies=document.getElementById('ls-bodies');
+  const lsMissions=document.getElementById('ls-missions');
+  const lsMoons=document.getElementById('ls-moons');
+  const lsYears=document.getElementById('ls-years');
+  if(lsBodies) lsBodies.textContent=String(stats.bodies);
+  if(lsMissions) lsMissions.textContent=String(stats.total);
+  if(lsMoons) lsMoons.textContent=String(stats.moons);
+  if(lsYears) lsYears.textContent=`${MIN_YEAR}–${MAX_YEAR}`;
 }
 
 // ════════════════════════════════════════════
 // CONTROLS
 // ════════════════════════════════════════════
 
-function zoom(f){S.scale=Math.max(S.minScale,Math.min(S.maxScale,S.scale*f));}
+function zoom(f){
+  S.flyTarget=null;
+  S.scale=Math.max(S.minScale,Math.min(S.maxScale,S.scale*f));
+}
 function resetView(){S.cx=0;S.cy=0;S.scale=1;S.flyTarget=null;}
 function toggle(key,btnId){
   S[key]=!S[key];
-  document.getElementById(btnId).classList.toggle('on',S[key]);
+  const btn=document.getElementById(btnId);
+  if(btn){
+    btn.classList.toggle('on',S[key]);
+    btn.setAttribute('aria-pressed',String(S[key]));
+  }
   if(key==='showTrails'&&!S[key]) S.trails={};
 }
-function togglePause(){S.paused=!S.paused;document.getElementById('btn-pause').textContent=S.paused?'▶':'⏸';}
+function togglePause(){
+  S.paused=!S.paused;
+  const btn=document.getElementById('btn-pause');
+  btn.textContent=S.paused?'▶':'⏸';
+  btn.setAttribute('aria-pressed',String(S.paused));
+}
 function changeSpeed(dir){
   S.speedIdx=Math.max(0,Math.min(S.speeds.length-1,S.speedIdx+dir));
   document.getElementById('speed-lbl').textContent=S.speedLabels[S.speedIdx];
 }
 function setEra(era,btn){
   S.era=era;
-  document.querySelectorAll('.era-tab').forEach(t=>t.classList.remove('active'));
-  btn.classList.add('active');
-  if(S.selectedId&&PLANETS[S.selectedId]) showBodyPanel(PLANETS[S.selectedId]);
+  document.querySelectorAll('.era-tab').forEach(t=>{
+    const isActive=t===btn;
+    t.classList.toggle('active',isActive);
+    t.setAttribute('aria-pressed',String(isActive));
+  });
+  updateSidebarBadges();
+  if(S.selectedId){
+    const body=getBodyById(S.selectedId);
+    if(body) showBodyPanel(body);
+  }
 }
 function toggleScrubber(){
   S.scrubberOpen=!S.scrubberOpen;
   document.getElementById('time-scrubber').classList.toggle('visible',S.scrubberOpen);
-  document.getElementById('btn-scrub').classList.toggle('on',S.scrubberOpen);
+  const btn=document.getElementById('btn-scrub');
+  btn.classList.toggle('on',S.scrubberOpen);
+  btn.setAttribute('aria-pressed',String(S.scrubberOpen));
+  if(S.scrubberOpen) syncScrubberUI();
 }
 function onScrub(val){
-  S.timeOffset=parseFloat(val);
-  document.getElementById('scrub-year-lbl').textContent=Math.floor(2000+S.timeOffset);
+  const parsed=parseFloat(val);
+  if(!Number.isFinite(parsed)) return;
+  S.timeOffset=Math.max(MIN_OFFSET,Math.min(MAX_OFFSET,parsed));
+  S.trails={};
+  document.getElementById('scrub-year-lbl').textContent=String(Math.floor(2000+S.timeOffset));
+  updateHudDate();
 }
 function jumpToYear(year){
-  S.timeOffset=year-2000;
-  document.getElementById('year-slider').value=S.timeOffset;
-  document.getElementById('scrub-year-lbl').textContent=year;
+  const clamped=Math.max(MIN_YEAR,Math.min(MAX_YEAR,Number(year)));
+  S.timeOffset=clamped-2000;
+  S.trails={};
+  document.getElementById('year-slider').value=String(S.timeOffset);
+  document.getElementById('scrub-year-lbl').textContent=String(clamped);
+  updateHudDate();
 }
-function toggleSidebar(){
+
+function applySidebarState(){
   const sb=document.getElementById('sidebar');
+  const backdrop=document.getElementById('sidebar-backdrop');
+  const toggleBtn=document.getElementById('toggle-sidebar');
+  const isMobile=window.innerWidth<=MOBILE_BP;
+  if(isMobile){
+    sb.classList.remove('collapsed');
+    sb.classList.toggle('open',S.sidebarOpen);
+    backdrop.classList.toggle('visible',S.sidebarOpen);
+  } else {
+    sb.classList.remove('open');
+    sb.classList.toggle('collapsed',!S.sidebarOpen);
+    backdrop.classList.remove('visible');
+  }
+  toggleBtn.setAttribute('aria-expanded',String(S.sidebarOpen));
+}
+
+function toggleSidebar(){
   S.sidebarOpen=!S.sidebarOpen;
-  sb.classList.toggle('collapsed',!S.sidebarOpen);
+  applySidebarState();
+}
+
+function closeMobileSidebar(){
+  if(window.innerWidth<=MOBILE_BP&&S.sidebarOpen){
+    S.sidebarOpen=false;
+    applySidebarState();
+  }
+}
+
+function syncResponsiveLayout(){
+  const isMobile=window.innerWidth<=MOBILE_BP;
+  if(isMobile!==S.wasMobile){
+    S.wasMobile=isMobile;
+    S.sidebarOpen=!isMobile;
+    applySidebarState();
+  }
 }
 
 // ════════════════════════════════════════════
@@ -1146,8 +1573,10 @@ function toggleSidebar(){
 // ════════════════════════════════════════════
 
 function launchApp(){
-  document.getElementById('landing').classList.add('hidden');
-  setTimeout(()=>{document.getElementById('landing').style.display='none';},700);
+  const landing=document.getElementById('landing');
+  if(!landing||landing.classList.contains('hidden')) return;
+  landing.classList.add('hidden');
+  setTimeout(()=>{landing.style.display='none';},700);
 }
 
 // ════════════════════════════════════════════
@@ -1155,7 +1584,16 @@ function launchApp(){
 // ════════════════════════════════════════════
 
 window.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT') return;
+  if(e.target&&e.target.tagName==='INPUT'){
+    if(e.key==='Escape'){
+      if(e.target.id==='search'&&e.target.value){
+        clearSearch();
+      } else {
+        e.target.blur();
+      }
+    }
+    return;
+  }
   const k=e.key.toLowerCase();
   if(k===' '||k==='p'){e.preventDefault();togglePause();}
   if(k===']'||k==='.') changeSpeed(1);
@@ -1166,7 +1604,21 @@ window.addEventListener('keydown',e=>{
   if(k==='t') toggle('showTrails','btn-trails');
   if(k==='m') toggle('showMoons','btn-moons');
   if(k==='b') toggle('showBelt','btn-belt');
-  if(k==='escape') closePanel();
+  if(k==='/'){
+    e.preventDefault();
+    if(!S.sidebarOpen){S.sidebarOpen=true;applySidebarState();}
+    document.getElementById('search').focus();
+  }
+  if(k==='escape'){
+    const landing=document.getElementById('landing');
+    if(landing&&!landing.classList.contains('hidden')){
+      launchApp();
+    } else if(window.innerWidth<=MOBILE_BP&&S.sidebarOpen){
+      closeMobileSidebar();
+    } else {
+      closePanel();
+    }
+  }
   if(k==='+'||k==='=') zoom(1.15);
   if(k==='-') zoom(0.87);
 });
@@ -1176,19 +1628,18 @@ window.addEventListener('keydown',e=>{
 // ════════════════════════════════════════════
 
 function init(){
-  buildStars();
+  S.wasMobile=window.innerWidth<=MOBILE_BP;
+  S.sidebarOpen=!S.wasMobile;
+  applySidebarState();
   buildBelt();
   buildSidebar();
   updateStats();
   resizeCanvases();
-  window.addEventListener('resize',()=>{buildStars();resizeCanvases();});
+  window.addEventListener('resize',()=>{
+    syncResponsiveLayout();
+    resizeCanvases();
+  });
   S.raf=requestAnimationFrame(loop);
-  // Show sidebar toggle on small screens
-  if(window.innerWidth<=700){
-    document.getElementById('toggle-sidebar').style.display='block';
-    S.sidebarOpen=false;
-    document.getElementById('sidebar').classList.add('collapsed');
-  }
 }
 
 init();
